@@ -1,0 +1,35 @@
+name: Daily Activity
+
+on:
+  schedule:
+    - cron: "5 0 * * *"   # UTC 00:05 = 新加坡时间 08:05
+  workflow_dispatch:      # 允许在 Actions 页面手动运行
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-activity
+  cancel-in-progress: false
+
+jobs:
+  daily-log:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Record today and push
+        env:
+          TZ: Asia/Singapore
+        run: |
+          TODAY=$(date +%F)
+          if grep -q -- "- $TODAY" log.md; then
+            echo "今天已记录过（$TODAY），跳过"
+            exit 0
+          fi
+          git config user.name "LLLLLZ-529"
+          git config user.email "2024012007@mails.szu.edu.cn"
+          echo "- $TODAY" >> log.md
+          git add log.md
+          git commit -m "chore: daily log $TODAY"
+          git push
